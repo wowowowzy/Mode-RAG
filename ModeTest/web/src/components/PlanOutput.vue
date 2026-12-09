@@ -95,14 +95,15 @@ const load = computed(() => {
     }))
 })
 
-/** 不是 plan_v1 但确实是 JSON 时，至少缩进一下再看。 */
+/** 不是 plan_v1 但确实是 JSON 时，至少缩进一下再看（容忍前面的推理文字）。 */
 const otherJson = computed(() => {
   const raw = props.text?.trim()
-  if (!raw || !/^[[{]/.test(raw)) {
-    return null
-  }
+  if (!raw) return null
   try {
-    return JSON.stringify(JSON.parse(unwrapJson(raw)), null, 2)
+    const parsed = JSON.parse(unwrapJson(raw))
+    // 必须解析出对象或数组，避免把纯文字误判为 JSON
+    if (parsed === null || typeof parsed !== 'object') return null
+    return JSON.stringify(parsed, null, 2)
   } catch {
     return null
   }

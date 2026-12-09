@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, type TestRun } from '../api'
 import PlanOutput from '../components/PlanOutput.vue'
+import DebateOutput from '../components/DebateOutput.vue'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -101,7 +102,8 @@ function fmtMs(value: number) {
           <h2 class="font-serif text-sm font-semibold text-white/95">直接调用（baseline）</h2>
           <span class="font-mono text-xs text-white/40">{{ fmtMs(run.baselineMs) }}</span>
         </header>
-        <PlanOutput :text="run.baselineText" />
+        <DebateOutput v-if="run.domain === 'debate'" :text="run.baselineText" />
+        <PlanOutput v-else :text="run.baselineText" />
       </section>
 
       <section class="rounded-xl border border-white/8 bg-[#2c2c2e]">
@@ -109,7 +111,8 @@ function fmtMs(value: number) {
           <h2 class="font-serif text-sm font-semibold text-white/95">注入骨架（ours）</h2>
           <span class="font-mono text-xs text-white/40">{{ fmtMs(run.oursMs) }}</span>
         </header>
-        <PlanOutput :text="run.oursText" />
+        <DebateOutput v-if="run.domain === 'debate'" :text="run.oursText" />
+        <PlanOutput v-else :text="run.oursText" />
       </section>
     </div>
   </template>
